@@ -1,0 +1,17 @@
+# Production risk limits. Operator-owned: changes take effect only after
+# `quantsys risk accept-limits --reason "..."`, which records this file's hash.
+# The daily runner refuses to trade if the file's hash differs from the accepted one.
+max_risk_per_trade_pct: 0.0075     # (entry - stop) x qty <= 0.75% of equity
+max_position_pct: 0.20             # position value <= 20% of equity
+max_open_positions: 10
+max_gross_exposure_pct: 1.00       # no leverage
+max_order_value: 25000             # INR per order
+max_orders_per_day: 30
+price_collar_pct: 0.03             # limit within 3% of last price (EOD next-open orders)
+max_quote_age_s: 60                # live only: quote must be this fresh
+max_daily_loss_pct: 0.02           # vs start-of-day equity -> no new entries next session
+max_weekly_loss_pct: 0.04          # vs start-of-week equity -> no new entries rest of week
+drawdown_reduce_pct: 0.10          # from peak -> new position sizes halved
+drawdown_halt_pct: 0.15            # from peak -> persistent halt until manual reset
+require_stop_on_entry: true
+allow_short: false                 # cash delivery: never sell more than held

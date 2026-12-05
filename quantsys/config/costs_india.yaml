@@ -1,0 +1,15 @@
+# Indian cash-equity transaction costs. Every rate is an assumption to [verify] against
+# your broker's charge sheet and the latest exchange/SEBI circulars; edit here, not in code.
+effective_from: "2024-10-01"
+product: CNC                     # delivery
+brokerage_pct: 0.0               # many discount brokers charge 0 for delivery [verify]
+brokerage_min: 0.0
+brokerage_max: 20.0              # per executed order cap where a % applies
+stt_buy_pct: 0.001               # 0.1% on buy (delivery)
+stt_sell_pct: 0.001              # 0.1% on sell (delivery)
+exchange_txn_pct: 0.0000297      # NSE transaction charge [verify]
+sebi_fee_pct: 0.000001           # Rs 10 per crore
+stamp_duty_buy_pct: 0.00015      # 0.015% on buy (delivery)
+gst_pct: 0.18                    # on brokerage + exchange charge + SEBI fee
+dp_charge_per_sell: 15.93        # per scrip per sell day, incl. GST [verify broker]
+slippage_bps: 10                 # per side, applied to the fill price

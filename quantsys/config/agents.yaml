@@ -1,0 +1,30 @@
+# AI model configuration. Everything works with NO models: commentary is simply omitted.
+# Paid adapters are used only if their API-key env var is set AND the budget allows.
+# Prices are yours to fill in from the provider's current price page (INR per million tokens).
+budget:
+  monthly_inr: 0      # 0 = paid APIs never used
+  daily_inr: 0
+fallback_to_human: false   # true = queue a HumanTask research packet when no model answers
+
+adapters:
+  local:
+    kind: ollama
+    model: qwen2.5:7b-instruct          # any model you have pulled with `ollama pull`
+    base_url: http://127.0.0.1:11434
+  # claude:
+  #   kind: anthropic
+  #   model: ""                         # set a current model id
+  #   api_key_env: ANTHROPIC_API_KEY
+  #   inr_per_mtok_in: 0
+  #   inr_per_mtok_out: 0
+  # hosted:
+  #   kind: openai_compatible
+  #   model: ""
+  #   base_url: https://api.example.com/v1
+  #   api_key_env: HOSTED_LLM_API_KEY
+  #   inr_per_mtok_in: 0
+  #   inr_per_mtok_out: 0
+
+chains:                 # task -> adapters tried in order
+  market_commentary: [local]
+  research_summary: [local]
