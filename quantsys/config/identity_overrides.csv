@@ -1,0 +1,2 @@
+# Manual links for ISINs the security-master heuristic gets wrong: isin -> security_id.
+isin,security_id

@@ -1,0 +1,3 @@
+# Point-in-time index membership events, from NSE index-change press releases.
+# date = first session the change is effective. Use the ISIN valid on that date.
+date,index,isin,action

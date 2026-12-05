@@ -1,0 +1,4 @@
+# NSE trading holidays (weekdays the exchange is closed). Maintain from NSE's official holiday list.
+# Weekdays with no bhavcopy that are NOT listed here are reported as missing sessions.
+# [verify] every entry against the NSE circular for that year before relying on it.
+date,description

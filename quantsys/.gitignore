@@ -1,0 +1,14 @@
+# Market data and generated reports are never committed (they are re-buildable and may be licensed).
+data/
+*.parquet
+*.duckdb
+# Secrets
+.env
+*.key
+secrets/
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.coverage
+.hypothesis/
