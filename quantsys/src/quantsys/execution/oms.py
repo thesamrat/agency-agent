@@ -67,7 +67,7 @@ class OrderManager:
         Unfilled orders expire (a new decision is made each day). Returns new cash."""
         q = self.store.orders("PAPER", "QUEUED")
         q = q[q.signal_date < str(pd.Timestamp(date).date())]
-        q = q.assign(_o=(q.side != "SELL").astype(int)).sort_values(["_o", "created_ts"])
+        q = q.assign(_o=(q.side != "SELL").astype(int)).sort_values("_o", kind="stable")
         sold_today: set[str] = set()
         for o in q.itertuples(index=False):
             sid = o.security_id

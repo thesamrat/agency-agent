@@ -36,6 +36,7 @@ class BacktestConfig:
     min_trade_value: float = 2_000.0
     limit_buffer: float = 0.02
     stale_exit_sessions: int = 20   # untradeable this long while held -> flagged
+    sell_credit: float = 0.97       # share of same-day sell value usable for buys (= 1 - risk collar)
 
 
 @dataclass
@@ -161,7 +162,8 @@ class BacktestEngine:
             if targets is not None:
                 held = {sid: pos for sid, pos in positions.items() if sid not in stop_exits}
                 plans = plan_orders(targets, held, raw_close, equity, rebalance_band=cfg.rebalance_band,
-                                    min_trade_value=cfg.min_trade_value, limit_buffer=cfg.limit_buffer)
+                                    min_trade_value=cfg.min_trade_value, limit_buffer=cfg.limit_buffer,
+                                    cash=cash, sell_credit=cfg.sell_credit)
                 pending.extend(x for x in plans if x.security_id not in stop_exits)
 
         ix = dates[idx]

@@ -115,7 +115,7 @@ class StateStore:
         if batch_id:
             q += " AND batch_id=?"
             p.append(batch_id)
-        return pd.read_sql_query(q + " ORDER BY created_ts, client_order_id", self.conn, params=p)
+        return pd.read_sql_query(q + " ORDER BY rowid", self.conn, params=p)
 
     def orders_on(self, mode: str, signal_date: str) -> int:
         return self.conn.execute("SELECT count(*) FROM orders WHERE mode=? AND signal_date=? AND status!='REJECTED'",

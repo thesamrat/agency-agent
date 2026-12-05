@@ -218,6 +218,8 @@ class RiskEngine:
             a.positions[i.security_id] = (held_qty + qty, held_mv + qty * px)
         else:
             a.positions[i.security_id] = (held_qty - qty, max(held_mv - qty * px, 0.0))
+            # Sells execute before buys at the open; credit proceeds at the collar-discounted price.
+            a.cash += qty * px * (1 - L.price_collar_pct)
         final = replace(i, qty=qty) if qty != i.qty else i
         check_id = hashlib.sha256(f"{final}".encode()).hexdigest()
         return RiskDecision(final, True, ValidatedOrder(final, check_id, tuple(notes), _token=_TOKEN), tuple(notes))

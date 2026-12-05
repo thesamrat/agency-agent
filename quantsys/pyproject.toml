@@ -19,7 +19,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6"]
+dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6"]
+dashboard = ["streamlit>=1.35"]
 
 [project.scripts]
 quantsys = "quantsys.cli:app"

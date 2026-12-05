@@ -9,13 +9,22 @@ from quantsys.research import indicators as ind
 from quantsys.strategies.base import PositionView, Strategy, Target, empty_scan, risk_weight
 
 
-def month_end_sessions(dates: pd.DatetimeIndex) -> set[pd.Timestamp]:
-    s = pd.Series(dates, index=dates)
-    return set(s.groupby([dates.year, dates.month]).max())
+def month_start_sessions(dates: pd.DatetimeIndex) -> set[pd.Timestamp]:
+    """First session of each calendar month (decided after its close, executed next session).
+
+    Uses only the previous session's date, so it is identical whether the data ends today
+    (daily/live run) or years later (backtest). A "last session of the month" rule would
+    need tomorrow's calendar and silently fires every day on data truncated at today."""
+    if len(dates) < 2:
+        return set()
+    prev = dates[:-1]
+    cur = dates[1:]
+    return set(cur[(cur.month != prev.month) | (cur.year != prev.year)])
 
 
 class Momentum(Strategy):
-    """S1: 12-1 cross-sectional momentum, monthly rebalance, buffer, regime filter, ATR stops."""
+    """S1: 12-1 cross-sectional momentum, monthly rebalance (decided at the close of the first
+    session of each month), rank buffer, regime filter, ATR stops."""
 
     name = "momentum"
     description = "Top-N 12-1 momentum among liquid stocks; monthly; index > 200DMA filter"
@@ -39,7 +48,7 @@ class Momentum(Strategy):
         self.score = score.where(self.mask)
         self.atr_pct = ind.atr(p.adj_high, p.adj_low, p.adj_close, P["atr_n"]) / p.adj_close
         self.high_252 = p.adj_close.rolling(252, min_periods=60).max()
-        self.rebalance_days = month_end_sessions(p.dates)
+        self.rebalance_days = month_start_sessions(p.dates)
 
     def _ranks(self, date):
         s = self.score.loc[date].dropna()

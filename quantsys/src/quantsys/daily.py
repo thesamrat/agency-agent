@@ -204,7 +204,8 @@ def run_daily(state: StateStore, panel: Panel, cfg: DailyConfig, reports_dir: Pa
             held = {sid: p for sid, p in positions.items() if sid not in stop_hits}
             for pl in plan_orders(targets, held, close, equity * risk.size_multiplier(snap),
                                   rebalance_band=cfg.rebalance_band, min_trade_value=cfg.min_trade_value,
-                                  limit_buffer=cfg.limit_buffer):
+                                  limit_buffer=cfg.limit_buffer, cash=float(acct["cash"]),
+                                  sell_credit=1 - limits.price_collar_pct):
                 if pl.security_id in stop_hits:
                     continue
                 ref = float(close[pl.security_id])

@@ -69,11 +69,15 @@ def plan_orders(
     min_trade_value: float = 2_000.0,
     limit_buffer: float = 0.02,
     max_gross: float = 1.0,
+    cash: float | None = None,
+    sell_credit: float = 0.97,
 ) -> list[OrderPlan]:
     """Translate a desired book into orders. Sells are listed before buys.
 
     New buying is scaled down pro rata so that the book after these orders never exceeds
-    ``max_gross`` x equity (no leverage); scaled orders below ``min_trade_value`` are dropped."""
+    ``max_gross`` x equity (no leverage) and, when ``cash`` is given, never needs more than
+    cash plus ``sell_credit`` x the value of today's sells at the buy limit price (the same
+    rule the risk engine applies). Scaled orders below ``min_trade_value`` are dropped."""
     sells: list[OrderPlan] = []
     buys: list[OrderPlan] = []
     for sid, pos in positions.items():
@@ -104,6 +108,9 @@ def plan_orders(
         remaining = sum((pos.qty - sold.get(sid, 0)) * float(prices.get(sid, pos.avg_price) or pos.avg_price)
                         for sid, pos in positions.items())
         budget = max(max_gross * equity - remaining, 0.0)
+        if cash is not None:
+            sell_value = sum(o.qty * float(prices.get(o.security_id, 0.0) or 0.0) for o in sells)
+            budget = min(budget, max(cash + sell_credit * sell_value, 0.0) / (1 + limit_buffer + 0.002))
         want = sum(o.qty * prices[o.security_id] for o in buys)
         if want > budget:
             scale = budget / want if want > 0 else 0.0

@@ -1,4 +1,4 @@
-"""Command-line interface: ``quantsys data ...``."""
+"""Command-line interface: ``quantsys data|backtest|validate|daily|orders|risk|live|strategy|agents|demo``."""
 
 from __future__ import annotations
 
@@ -74,6 +74,10 @@ def snapshot(data_root: Optional[Path] = typer.Option(None)) -> None:
     typer.echo(json.dumps({k: (v if k in ("dataset_hash", "created_utc") else
                                {"files": v["files"], "hash": v["hash"]}) for k, v in m.items()}, indent=2))
 
+
+from quantsys.cli_ops import register as _register_ops  # noqa: E402
+
+_register_ops(app)
 
 if __name__ == "__main__":
     app()

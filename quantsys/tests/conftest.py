@@ -166,3 +166,68 @@ def prices_df(market_rows) -> pd.DataFrame:
     from quantsys.data.schema import conform
 
     return conform(pd.DataFrame(market_rows))
+
+
+# ---------------------------------------------------------------------------------------------
+# Fixtures for Phases C-H
+# ---------------------------------------------------------------------------------------------
+from quantsys.strategies.base import Strategy, Target, empty_scan  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def synth():
+    """(prices_adjusted, factors, panel) for a small synthetic market."""
+    from quantsys.research.panel import Panel
+    from quantsys.synthetic import synthetic_adjusted
+
+    prices, factors = synthetic_adjusted(n_stocks=24, sessions=700, seed=5)
+    return prices, factors, Panel.from_long(prices, factors)
+
+
+class Scripted(Strategy):
+    """Test strategy: ``plan`` maps date strings to target dicts {sid: (weight, stop_pct)}."""
+
+    name = "scripted"
+
+    @classmethod
+    def default_params(cls):
+        return dict(plan=None)
+
+    @property
+    def warmup(self):
+        return 0
+
+    def _prepare(self):
+        pass
+
+    def targets(self, date, holdings):
+        plan = self.params["plan"] or {}
+        key = str(pd.Timestamp(date).date())
+        if key not in plan:
+            return None
+        return {sid: Target(w, s, "scripted") for sid, (w, s) in plan[key].items()}
+
+    def scan(self, date):
+        return empty_scan()
+
+
+def tiny_long(spec: dict[str, list[tuple]], start="2024-01-01", factors: dict | None = None) -> pd.DataFrame:
+    """spec: sid -> list of (open, close) per session (None = not traded). Volume 1e6."""
+    dates = pd.bdate_range(start, periods=len(next(iter(spec.values()))))
+    rows = []
+    for sid, bars in spec.items():
+        adj = 1.0
+        for d, bar in zip(dates, bars):
+            if bar is None:
+                continue
+            o, c = bar
+            rows.append(dict(date=d, security_id=sid, symbol=sid, series="EQ", isin=sid, open=o, high=max(o, c),
+                             low=min(o, c), close=c, last=c, prev_close=c, volume=1_000_000, turnover=1e6 * c,
+                             trades=100, adj_factor=1.0, adj_open=o, adj_high=max(o, c), adj_low=min(o, c),
+                             adj_close=c, adj_volume=1e6, ret=0.0))
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture()
+def scripted_cls():
+    return Scripted

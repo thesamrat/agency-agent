@@ -21,7 +21,7 @@ class PromotionRefused(Exception):
 
 def _verdict(path: str | None) -> dict:
     if not path or not Path(path).exists():
-        raise PromotionRefused("a validation verdict JSON is required (`quantsys validate ... --out`)")
+        raise PromotionRefused("a passing validation verdict JSON is required (`quantsys validate` writes one under reports/validation/; pass it with --verdict)")
     v = json.loads(Path(path).read_text())
     if not v.get("passed"):
         raise PromotionRefused(f"verdict for {v.get('strategy')} did not pass validation")
